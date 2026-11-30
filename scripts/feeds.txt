@@ -2,4 +2,3 @@ https://mullvad.net/en/blog/feed/atom
 http://www.pokerclub-lauf.de/feed
 https://archlinux.org/feeds/news
 https://coigame.com/Blog/Rss
-https://wikipop.sowin.io/feed.xml
