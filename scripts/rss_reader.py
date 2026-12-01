@@ -7,7 +7,7 @@
 """Configurable RSS Feed Fetcher - Uses feedparser-rs.
 
 Example:
-    uv run scripts/rss_reader.py --input scripts/programming.txt --days 14 --output src/rss.md
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 14 --output src/rss.md
 """
 
 import argparse

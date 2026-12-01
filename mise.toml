@@ -6,16 +6,10 @@ run = "uvx zizmor --gh-token $(gh auth token) --quiet --fix=all .github"
 description = "update and pins github actions to hash"
 run = "uvx gha-update"
 
-[tasks."update-feeds:general"]
+[tasks.update-feeds]
 description = "Generate general feeds to md files"
 run = """
 uv run --python 3.15t scripts/rss_reader.py --input scripts/feeds.txt --days 14 --output src/rss.md
-"""
-
-[tasks."update-feeds:programming"]
-description = "Generate programming feeds to md files"
-run = """
-uv run --python 3.15t scripts/rss_reader.py --input scripts/programming.txt --days 14 --output src/rss_programming.md
 """
 
 [tasks.weight]
