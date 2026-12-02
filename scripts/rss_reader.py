@@ -1,6 +1,6 @@
 # /// script
 # dependencies = [
-#   "feedparser-rs==0.7.2",
+#   "feedparser-rs==0.8.0",
 # ]
 # ///
 
