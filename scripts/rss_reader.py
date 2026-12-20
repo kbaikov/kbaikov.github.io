@@ -1,4 +1,5 @@
 # /// script
+# requires-python = ">=3.15"
 # dependencies = [
 #   "feedparser-rs==0.8.0",
 # ]

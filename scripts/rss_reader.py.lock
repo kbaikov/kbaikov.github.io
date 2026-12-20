@@ -1,6 +1,6 @@
 version = 1
 revision = 5
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 
 [manifest]
 requirements = [{ name = "feedparser-rs", specifier = "==0.8.0" }]
@@ -11,11 +11,6 @@ version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/2f/5c/db4db574dfdf37d3c3525cfa8284e1a3d27cef3807582683da92ad1c9bf9/feedparser_rs-0.8.0.tar.gz", hash = "sha256:a9c28a948b312ceaedf2a24691c4bb35e1effb749a20e1f9b24bedab384017ca", size = 447956, upload-time = "2026-12-02T12:24:43.842Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/97/6c6242ddd098ce39210337abda801495867d952b92da30768c00b1f34712/feedparser_rs-0.8.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:c71b428b1f3893166eaa500928a36646031d4aafb700e1121bedd1b18ffeb87f", size = 3407915, upload-time = "2026-12-02T12:24:29.304Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/8c/e512f106f2bf3df2acca53fb48e2c05cb97326a5d153f18e71e8ea03d43e/feedparser_rs-0.8.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:051328c6d58aeac3aceb8b88c580f27f558e3338714d2b04339f77e6f4acbd0c", size = 3228220, upload-time = "2026-12-02T12:24:30.621Z" },
-    { url = "https://files.pythonhosted.org/packages/f6/df/4ca1b0891803d9586aba05f0573c13328053a03e2edba3d5d93e1922a420/feedparser_rs-0.8.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:8848283ec217c3074749d6e5ff9983e65826204eda18cab7a786359add943973", size = 3314641, upload-time = "2026-12-02T12:24:32.057Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/b8/564efc88c0f59c1099fd4269a168da3c0edcab9b0118469b757c46a6f93a/feedparser_rs-0.8.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:35fac83050019d7cd7f4fc32847935613dceebec4d84edef5cad084d92be67cb", size = 3481243, upload-time = "2026-12-02T12:24:33.351Z" },
-    { url = "https://files.pythonhosted.org/packages/11/5e/8ed4d333d5467ca017c01f315400ac1815b1d33260e2f96e46a8691b8a89/feedparser_rs-0.8.0-cp314-cp314-win_amd64.whl", hash = "sha256:c6b3c57753b88aad6f8e18b7b966a77310c0f7805ac31f26f413fd61b7c74168", size = 3239507, upload-time = "2026-12-02T12:24:35.076Z" },
     { url = "https://files.pythonhosted.org/packages/e6/23/039b3ae1e1180d776ae25858a8ad6bb2f30fcbefab7de9cb81e4704b7f7c/feedparser_rs-0.8.0-cp315-cp315-macosx_10_12_x86_64.whl", hash = "sha256:a8727e77fb85afa456528a635842564a2d73904052ffd73948e7760db3dfd116", size = 3407716, upload-time = "2026-12-02T12:24:36.423Z" },
     { url = "https://files.pythonhosted.org/packages/ee/e8/5090019eefa30fc8c127758e99907609fa843fd02059fb02092778c7fb48/feedparser_rs-0.8.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:5bc2dec023e6fbe5c40de0a6914b0798e65244062f5aac4c67403168b5d31d19", size = 3228230, upload-time = "2026-12-02T12:24:38.082Z" },
     { url = "https://files.pythonhosted.org/packages/2c/93/7455280942210a8c690fb08f5b6ff05af6bd5f4223216bf473ccc83a7f00/feedparser_rs-0.8.0-cp315-cp315-win_amd64.whl", hash = "sha256:996596d0b22aa4542be5da045708f7d95c2ea468a80258d97aa27ab6c85e1f6c", size = 3239652, upload-time = "2026-12-02T12:24:39.733Z" },
