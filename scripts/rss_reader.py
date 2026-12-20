@@ -13,6 +13,7 @@ Example:
 import argparse
 import logging
 import textwrap
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -22,6 +23,7 @@ from time import perf_counter
 import feedparser_rs
 
 logger = logging.getLogger(__name__)
+USER_AGENT = "RSS-Reader/1.0 (https://kbaikov.github.io/rss.html)"
 
 
 @dataclass
@@ -48,24 +50,24 @@ def fetch_feed(url: str) -> feedparser_rs.FeedParserDict | None:
     return feed
 
 
-def fetch_all_feeds(feed_urls: list[str]) -> list[feedparser_rs.FeedParserDict]:
-
-    logger.info(f"Fetching {len(feed_urls)} feeds...")
+def fetch_all_feeds(
+    feed_urls: Collection[str],
+) -> list[feedparser_rs.FeedParserDict | None]:
+    logger.info("Fetching %s feeds...", len(feed_urls))
 
     with ThreadPoolExecutor() as executor:
         futures = [executor.submit(fetch_feed, url) for url in feed_urls]
-        return [_.result() for _ in futures]
+        return [future.result() for future in futures]
 
 
 def parse_articles(
-    article_feeds: list[feedparser_rs.FeedParserDict], days_back: int
+    article_feeds: list[feedparser_rs.FeedParserDict | None], days_back: int
 ) -> list[Article]:
     cutoff_date = datetime.now(tz=UTC).date() - timedelta(days=days_back)
     recent_articles: list[Article] = []
 
     for feed in article_feeds:
-        if not feed or isinstance(feed, (ValueError, TimeoutError)):
-            logger.warning(f"Bad feed: {feed}. Ignoring.")
+        if not feed:
             continue
 
         feed_title = feed.feed.get("title", "Unknown feed")
@@ -77,7 +79,13 @@ def parse_articles(
             )
             if not article_date_tuple:
                 continue
-            if article_date_tuple <= cutoff_date.timetuple():
+
+            try:
+                published = date(*article_date_tuple[:3])
+            except (TypeError, ValueError):
+                logger.warning("Invalid date in feed %s: %s", feed_title, entry)
+                continue
+            if published <= cutoff_date:
                 continue
 
             link = entry.get("link", "")
@@ -85,9 +93,7 @@ def parse_articles(
                 continue
             title = entry.get("title", "No title")
 
-            recent_articles.append(
-                Article(title, link, date(*article_date_tuple[:3]), feed_title)
-            )
+            recent_articles.append(Article(title, link, published, feed_title))
 
     return recent_articles
 
