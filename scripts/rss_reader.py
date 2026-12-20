@@ -156,13 +156,17 @@ def main() -> None:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    try:
-        feed_urls = args.input.read_text().splitlines()
-    except FileNotFoundError:
-        raise FileNotFoundError("The input file should exist")
-
     if args.days <= 0:
-        raise ValueError("Days should be a positive integer")
+        parser.error("Days should be a positive integer")
+
+    try:
+        feed_urls = {
+            url
+            for line in args.input.read_text(encoding="utf-8").splitlines()
+            if (url := line.strip()) and not url.startswith("#")
+        }
+    except FileNotFoundError:
+        parser.error(f"The input file should exist: {args.input}")
 
     start_time = perf_counter()
     articles_raw = fetch_all_feeds(feed_urls)
