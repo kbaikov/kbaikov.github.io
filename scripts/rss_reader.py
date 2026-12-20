@@ -180,6 +180,8 @@ def main() -> None:
     logger.info(f"Fetched in: {fetch_end_time - start_time:.2f} sec")
     articles = parse_articles(articles_raw, args.days)
     logger.info(f"Found {len(articles)} recent articles")
+    if not articles:
+        parser.error("No recent articles found; refusing to overwrite the output")
     articles.sort(key=lambda a: a.published, reverse=True)
 
     if args.output.suffix == ".md":
