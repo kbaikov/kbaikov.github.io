@@ -42,6 +42,9 @@ def fetch_feed(url: str) -> feedparser_rs.FeedParserDict | None:
     except feedparser_rs.FetchError as exc:
         logger.warning("Failed to fetch %s: %s", url, exc)
         return None
+    except Exception:
+        logger.exception("Unexpected error fetching %s", url)
+        return None
 
     if feed.bozo:
         logger.warning("Bad feed at url: %s", url)
