@@ -177,9 +177,9 @@ def main() -> None:
     start_time = perf_counter()
     articles_raw = fetch_all_feeds(feed_urls)
     fetch_end_time = perf_counter()
-    logger.info(f"Fetched in: {fetch_end_time - start_time:.2f} sec")
+    logger.info("Fetched in: %.2f sec", fetch_end_time - start_time)
     articles = parse_articles(articles_raw, args.days)
-    logger.info(f"Found {len(articles)} recent articles")
+    logger.info("Found %s recent articles", len(articles))
     if not articles:
         parser.error("No recent articles found; refusing to overwrite the output")
     articles.sort(key=lambda a: a.published, reverse=True)
