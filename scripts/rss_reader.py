@@ -33,13 +33,16 @@ class Article:
 
 
 def fetch_feed(url: str) -> feedparser_rs.FeedParserDict | None:
+    logger.debug("Fetching url: %s", url)
 
-    logger.debug(f"Fetching url: {url}")
-    user_agent = "RSS-Reader/1.0 (https://kbaikov.github.io/rss.html)"
+    try:
+        feed = feedparser_rs.parse_url(url, user_agent=USER_AGENT)
+    except feedparser_rs.FetchError as exc:
+        logger.warning("Failed to fetch %s: %s", url, exc)
+        return None
 
-    feed = feedparser_rs.parse_url(url, user_agent=user_agent)
     if feed.bozo:
-        logger.warning(f"Bad feed: {feed} at url: {url}.")
+        logger.warning("Bad feed at url: %s", url)
         return None
 
     return feed
