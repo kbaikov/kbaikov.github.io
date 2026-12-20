@@ -128,13 +128,19 @@ def main() -> None:
         description="Fetch recent articles from RSS/Atom feeds and generate output",
     )
     parser.add_argument(
-        "--input", type=Path, help="File containing feed URLs (one per line)"
+        "--input",
+        type=Path,
+        required=True,
+        help="File containing feed URLs (one per line)",
     )
     parser.add_argument(
         "--days", type=int, default=14, help="Number of days back to check"
     )
     parser.add_argument(
-        "--output", type=Path, help="Output file. Should be an *.md file."
+        "--output",
+        type=Path,
+        required=True,
+        help="Output file. Should be an *.md file.",
     )
     parser.add_argument(
         "--verbose",
