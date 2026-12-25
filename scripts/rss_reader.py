@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.15"
 # dependencies = [
-#   "feedparser-rs==0.8.0",
+#   "feedparser-rs==0.9.1",
 # ]
 # ///
 
@@ -21,7 +21,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from time import perf_counter
 
-import feedparser_rs
+import feedparser_rs  # ty: ignore[import-not-found]
 
 logger = logging.getLogger(__name__)
 USER_AGENT = "RSS-Reader/1.0 (https://kbaikov.github.io/rss.html)"
