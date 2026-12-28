@@ -7,8 +7,18 @@
 
 """Configurable RSS Feed Fetcher - Uses feedparser-rs.
 
-Example:
-    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 14 --output src/rss.md
+Examples:
+    # All articles from the last 14 days
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --output src/rss.md
+
+    # Only the latest article per feed, no date window
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.md
+
+    # Latest 2 articles per feed, but only if within the last 7 days
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 7 --limit 2 --output src/rss.md
+
+    # All articles from the last 30 days, capped at 5 per feed
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 30 --limit 5 --output src/rss.md
 """
 
 import argparse
@@ -65,16 +75,28 @@ def fetch_all_feeds(
 
 
 def parse_articles(
-    article_feeds: list[feedparser_rs.FeedParserDict | None], days_back: int
+    article_feeds: list[feedparser_rs.FeedParserDict | None],
+    days_back: int,
+    limit: int | None,
 ) -> list[Article]:
-    cutoff_date = datetime.now(tz=UTC).date() - timedelta(days=days_back)
-    recent_articles: list[Article] = []
+    """Parse articles from feeds.
+
+    days_back == 0 disables the date filter.
+    limit is an optional per-feed cap applied after sorting newest-first.
+    """
+    cutoff_date: date | None = None
+    if days_back > 0:
+        cutoff_date = datetime.now(tz=UTC).date() - timedelta(days=days_back)
+
+    articles: list[Article] = []
 
     for feed in article_feeds:
         if not feed:
             continue
 
         feed_title = feed.feed.get("title", "Unknown feed")
+        feed_articles: list[Article] = []
+
         for entry in feed.entries:
             article_date_tuple = (
                 entry.get("published_parsed")
@@ -89,7 +111,8 @@ def parse_articles(
             except (TypeError, ValueError):
                 logger.warning("Invalid date in feed %s: %s", feed_title, entry)
                 continue
-            if published <= cutoff_date:
+
+            if cutoff_date is not None and published <= cutoff_date:
                 continue
 
             link = entry.get("link", "")
@@ -97,25 +120,40 @@ def parse_articles(
                 continue
             title = entry.get("title", "No title")
 
-            recent_articles.append(Article(title, link, published, feed_title))
+            feed_articles.append(Article(title, link, published, feed_title))
 
-    return recent_articles
+        # newest first, then cap per feed
+        feed_articles.sort(key=lambda a: a.published, reverse=True)
+        if limit is not None:
+            feed_articles = feed_articles[:limit]
+        articles.extend(feed_articles)
+
+    return articles
 
 
 def generate_md_output(
-    articles: list[Article], output_file: Path, days_back: int
+    articles: list[Article],
+    output_file: Path,
+    days_back: int,
+    limit: int | None,
 ) -> None:
+    if days_back > 0:
+        date_desc = f"the last {days_back} days"
+    else:
+        date_desc = "no date window"
+
+    if limit is not None:
+        cap_desc = f"up to {limit} article{'s' if limit != 1 else ''} per feed"
+    else:
+        cap_desc = "no per-feed cap"
+
     md_content = textwrap.dedent(f"""\
-        ---
-        
+
         Generated on: {datetime.now(tz=UTC).date().strftime("%Y-%m-%d %A")}
 
-        Showing articles from the last: {days_back} days
-        
-        Total articles: {len(articles)}
-        
-        ---
+        Showing: {date_desc}, {cap_desc}
 
+        Total articles: {len(articles)}
 
         ## Articles
 
@@ -144,7 +182,22 @@ def main() -> None:
         help="File containing feed URLs (one per line)",
     )
     parser.add_argument(
-        "--days", type=int, default=14, help="Number of days back to check"
+        "--days",
+        type=int,
+        default=14,
+        help=(
+            "Only include articles published within the last N days "
+            "(default: 14). Use 0 to disable the date filter."
+        ),
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help=(
+            "Keep at most N articles per feed (e.g. 1 for latest only). "
+            "Omit for no per-feed cap."
+        ),
     )
     parser.add_argument(
         "--output",
@@ -166,8 +219,10 @@ def main() -> None:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    if args.days <= 0:
-        parser.error("Days should be a positive integer")
+    if args.days < 0:
+        parser.error("Days should be 0 (disabled) or a positive integer")
+    if args.limit is not None and args.limit <= 0:
+        parser.error("Limit should be a positive integer")
 
     try:
         feed_urls = {
@@ -182,14 +237,14 @@ def main() -> None:
     articles_raw = fetch_all_feeds(feed_urls)
     fetch_end_time = perf_counter()
     logger.info("Fetched in: %.2f sec", fetch_end_time - start_time)
-    articles = parse_articles(articles_raw, args.days)
-    logger.info("Found %s recent articles", len(articles))
+    articles = parse_articles(articles_raw, args.days, args.limit)
+    logger.info("Found %s articles", len(articles))
     if not articles:
-        parser.error("No recent articles found; refusing to overwrite the output")
+        parser.error("No articles found; refusing to overwrite the output")
     articles.sort(key=lambda a: a.published, reverse=True)
 
     if args.output.suffix == ".md":
-        generate_md_output(articles, args.output, args.days)
+        generate_md_output(articles, args.output, args.days, args.limit)
     else:
         raise ValueError(
             f"Unsupported output file extension: {args.output.suffix}. Use .md"

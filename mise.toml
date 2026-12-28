@@ -9,7 +9,7 @@ run = "uvx gha-update"
 [tasks.update-feeds]
 description = "Generate general feeds to md files"
 run = """
-uv run --python 3.15t scripts/rss_reader.py --input scripts/feeds.txt --days 14 --output src/rss.md
+uv run --python 3.15t scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.md
 """
 
 [tasks.weight]
