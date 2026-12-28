@@ -24,12 +24,7 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
 
       - run: mise run update-feeds
-
-      - uses: jontze/action-mdbook@6c0be56d14c4bf16861b00af61f50ff7400ce502 # v4.0.0
-        with:
-          token: ${{secrets.GITHUB_TOKEN}}
-
-      - run: mdbook build
+      - run: mise run mdbook-build
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
