@@ -4,7 +4,6 @@ https://archlinux.org/feeds/news
 https://coigame.com/Blog/Rss
 https://pythonbytes.fm/episodes/rss
 https://hynek.me/index.xml
-https://devblogs.microsoft.com/python/feed/
 https://snarky.ca/rss/
 https://talkpython.fm/subscribe/rss
 https://sunshowers.io/atom.xml
