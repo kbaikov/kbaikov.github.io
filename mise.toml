@@ -1,6 +1,3 @@
-[tools]
-mdbook = "latest"
-
 [tasks.zizmor]
 description = "show security issues in github actions"
 run = "uvx zizmor --gh-token $(gh auth token) --quiet --fix=all .github"
@@ -12,11 +9,8 @@ run = "uvx gha-update"
 [tasks.update-feeds]
 description = "Generate general feeds to md files"
 run = """
-uv run --python 3.15t scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.md
+uv run --python 3.15t scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.html
 """
-
-[tasks.mdbook-build]
-run = "mdbook build"
 
 [tasks.weight]
 description = "append weight to src/result.csv date,weight,bmi,bmi_prime,cat0weight,cat1weight"

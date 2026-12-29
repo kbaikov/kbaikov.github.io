@@ -8,20 +8,18 @@
 """Configurable RSS Feed Fetcher - Uses feedparser-rs.
 
 Examples:
-    # All articles from the last 14 days
+    # Markdown output, all articles from the last 14 days
     uv run scripts/rss_reader.py --input scripts/feeds.txt --output src/rss.md
 
-    # Only the latest article per feed, no date window
-    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.md
+    # HTML output, latest article per feed, no date window
+    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 0 --limit 1 --output src/rss.html
 
-    # Latest 2 articles per feed, but only if within the last 7 days
+    # Markdown output, latest 2 per feed within 7 days
     uv run scripts/rss_reader.py --input scripts/feeds.txt --days 7 --limit 2 --output src/rss.md
-
-    # All articles from the last 30 days, capped at 5 per feed
-    uv run scripts/rss_reader.py --input scripts/feeds.txt --days 30 --limit 5 --output src/rss.md
 """
 
 import argparse
+import html
 import logging
 import textwrap
 from collections.abc import Collection
@@ -131,12 +129,8 @@ def parse_articles(
     return articles
 
 
-def generate_md_output(
-    articles: list[Article],
-    output_file: Path,
-    days_back: int,
-    limit: int | None,
-) -> None:
+def _describe_selection(days_back: int, limit: int | None) -> tuple[str, str]:
+    """Return (date_desc, cap_desc) strings for the summary header."""
     if days_back > 0:
         date_desc = f"the last {days_back} days"
     else:
@@ -147,9 +141,21 @@ def generate_md_output(
     else:
         cap_desc = "no per-feed cap"
 
+    return date_desc, cap_desc
+
+
+def generate_md_output(
+    articles: list[Article],
+    output_file: Path,
+    days_back: int,
+    limit: int | None,
+) -> None:
+    date_desc, cap_desc = _describe_selection(days_back, limit)
+    generated_on = datetime.now(tz=UTC).date().strftime("%Y-%m-%d %A")
+
     md_content = textwrap.dedent(f"""\
 
-        Generated on: {datetime.now(tz=UTC).date().strftime("%Y-%m-%d %A")}
+        Generated on: {generated_on}
 
         Showing: {date_desc}, {cap_desc}
 
@@ -169,6 +175,72 @@ def generate_md_output(
         md_content += md_article
 
     output_file.write_text(md_content, encoding="utf-8")
+
+
+def generate_html_output(
+    articles: list[Article],
+    output_file: Path,
+    days_back: int,
+    limit: int | None,
+) -> None:
+    date_desc, cap_desc = _describe_selection(days_back, limit)
+    generated_on = datetime.now(tz=UTC).date().strftime("%Y-%m-%d %A")
+
+    items_html = []
+    for article in articles:
+        title = html.escape(article.title, quote=True)
+        link = html.escape(article.link, quote=True)
+        feed = html.escape(article.feed_title, quote=True)
+        published = article.published.isoformat()
+        items_html.append(
+            f"""    <li>
+      <a href="{link}">{title}</a>
+      <div class="meta">{feed} &middot; <time datetime="{published}">{published}</time></div>
+    </li>"""
+        )
+
+    items_block = "\n".join(items_html)
+
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSS Digest</title>
+  <style>
+    :root {{ color-scheme: light dark; }}
+    body {{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 48rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }}
+    h1 {{ font-size: 1.5rem; margin-bottom: 0.25rem; }}
+    .summary {{ color: #666; margin: 0 0 1.5rem; }}
+    @media (prefers-color-scheme: dark) {{ .summary {{ color: #aaa; }} }}
+    ul {{ list-style: none; padding: 0; }}
+    li {{ padding: 0.75rem 0; border-bottom: 1px solid #ddd; }}
+    @media (prefers-color-scheme: dark) {{ li {{ border-color: #333; }} }}
+    a {{ color: #0b5fff; text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+    .meta {{ font-size: 0.85rem; color: #666; margin-top: 0.25rem; }}
+    @media (prefers-color-scheme: dark) {{ .meta {{ color: #aaa; }} }}
+  </style>
+</head>
+<body>
+  <h1>RSS Digest</h1>
+  <p class="summary">
+    Generated on {generated_on} &middot; {date_desc}, {cap_desc} &middot; {len(articles)} articles
+  </p>
+  <ul>
+{items_block}
+  </ul>
+</body>
+</html>
+"""
+
+    output_file.write_text(doc, encoding="utf-8")
 
 
 def main() -> None:
@@ -203,7 +275,7 @@ def main() -> None:
         "--output",
         type=Path,
         required=True,
-        help="Output file. Should be an *.md file.",
+        help="Output file. Should be an *.md or *.html file.",
     )
     parser.add_argument(
         "--verbose",
@@ -223,6 +295,11 @@ def main() -> None:
         parser.error("Days should be 0 (disabled) or a positive integer")
     if args.limit is not None and args.limit <= 0:
         parser.error("Limit should be a positive integer")
+
+    if args.output.suffix not in (".md", ".html"):
+        raise ValueError(
+            f"Unsupported output file extension: {args.output.suffix}. Use .md or .html"
+        )
 
     try:
         feed_urls = {
@@ -246,9 +323,7 @@ def main() -> None:
     if args.output.suffix == ".md":
         generate_md_output(articles, args.output, args.days, args.limit)
     else:
-        raise ValueError(
-            f"Unsupported output file extension: {args.output.suffix}. Use .md"
-        )
+        generate_html_output(articles, args.output, args.days, args.limit)
 
 
 if __name__ == "__main__":
